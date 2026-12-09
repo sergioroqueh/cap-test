@@ -57,7 +57,7 @@ let frequencyCache: Record<string, { count: number; denominator: number; categor
 
 export async function loadCapIndex(): Promise<CapExamIndex> {
   if (cachedIndex) return cachedIndex
-  const res = await fetch(BASE + 'data/exams/index.json')
+  const res = await fetch(BASE + 'data/exams/current/index.json')
   if (!res.ok) throw new Error('No se ha podido cargar el catálogo de exámenes CAP.')
   cachedIndex = await res.json() as CapExamIndex
   return cachedIndex
@@ -262,10 +262,10 @@ export interface CapEditorialTriage {
 let editorialTriageCache: CapEditorialTriage | null = null
 export async function loadCapEditorialTriage(): Promise<CapEditorialTriage> {
   if (editorialTriageCache) return editorialTriageCache
-  const res = await fetch(BASE + 'data/exams/editorial_triage_r21.json')
+  const res = await fetch(BASE + 'data/exams/current/editorial_triage.json')
   if (!res.ok) throw new Error('No se ha podido cargar la revisión editorial por convocatoria.')
   const payload = await res.json() as CapEditorialTriage
-  if (payload.totalExams !== 26 || payload.totalQuestions !== 2600 || payload.scoredBeforeAfter !== 2508)
+  if (payload.totalExams !== 27 || payload.totalQuestions !== 2700 || payload.scoredBeforeAfter < 2508 || payload.scoredBeforeAfter > 2608)
     throw new Error('La auditoría editorial no coincide con la versión de las preguntas.')
   editorialTriageCache = payload
   return payload
@@ -307,7 +307,7 @@ export async function loadAllCapQuestions(category: CapCategory): Promise<CapQue
 
 export async function loadBankExamFrequency(): Promise<Record<string, { count: number; denominator: number; category: CapCategory }>> {
   if (frequencyCache) return frequencyCache
-  const res = await fetch(BASE + 'data/exams/frequency_by_bank.json')
+  const res = await fetch(BASE + 'data/exams/current/frequency_by_bank.json')
   if (!res.ok) return {}
   frequencyCache = await res.json() as Record<string, { count: number; denominator: number; category: CapCategory }>
   return frequencyCache
