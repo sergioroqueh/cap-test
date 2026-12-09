@@ -81,7 +81,7 @@ try{
  assert.equal(original.questionIds.length,100,'mixed exam should contain 100 questions')
  assert.ok(original.questionIds.every(id=>id.startsWith('cap:')),'CAP modes must not load bank questionnaire IDs')
  const available=await p.evaluate(async()=>{
-  const index=await fetch('./data/exams/index.json').then(r=>r.json())
+  const index=await fetch('./data/exams/current/index.json').then(r=>r.json())
   const metas=index.exams.filter(e=>e.category==='mercancias'&&e.hasOriginalAnswerSheet)
   const rows=(await Promise.all(metas.map(async meta=>fetch('./'+meta.path).then(r=>r.json())))).flat()
   const countUnique=questions=>{
@@ -96,16 +96,16 @@ try{
   }
   return {stats:index.mercanciasTemplateStats,metas,manualCount:countUnique(rows),manualScorable:countUnique(rows.filter(q=>q.scoringEligible))}
  })
- assert.equal(available.stats.templateExamModels,24)
- assert.equal(available.stats.originalAppearances,2400)
- assert.equal(available.stats.scorableAppearances,2397)
- assert.equal(available.metas.length,24)
+ assert.equal(available.stats.templateExamModels,25)
+ assert.equal(available.stats.originalAppearances,2500)
+ assert.equal(available.stats.scorableAppearances,2397+available.metas.find(m=>m.id==='2026-11-21-mercancias-global').readyCount)
+ assert.equal(available.metas.length,25)
  assert.equal(available.stats.uniqueQuestions,available.manualCount)
  assert.equal(available.stats.uniqueScorableQuestions,available.manualScorable)
  assert.equal(Number(displayedUnique.match(/[0-9.]+/)?.[0].replaceAll('.','')),available.stats.uniqueQuestions)
  assert.ok(available.stats.uniqueScorableQuestions >= 100)
  assert.ok(available.stats.uniqueQuestions>=available.stats.uniqueScorableQuestions)
- assert.ok(available.stats.uniqueQuestions<=2400)
+ assert.ok(available.stats.uniqueQuestions<=2500)
  assert.equal(new Set(original.questionIds).size,100,'mixed exam must not duplicate ids')
  assert.equal(original.timed,true,'real exam needs a running clock')
  assert.equal(original.durationMinutes,120)
@@ -167,7 +167,7 @@ try{
  assert.equal(await topPage.locator('.focus-study-pdf-button').count(),1,'Only one PDF action in Top 100')
  await assertPdfDownload(topPage,topPage.locator('.focus-study-pdf-button'),true)
  const topAudit=await topPage.evaluate(async ids=>{
-  const index=await fetch('./data/exams/index.json').then(r=>r.json())
+  const index=await fetch('./data/exams/current/index.json').then(r=>r.json())
   const metas=index.exams.filter(e=>e.category==='mercancias'&&e.hasOriginalAnswerSheet)
   const all=(await Promise.all(metas.map(e=>fetch('./'+e.path).then(r=>r.json())))).flat()
   const rows=new Map(all.map(q=>['cap:'+q.examId+':'+q.number,q]))
@@ -195,7 +195,7 @@ try{
   // The session is the source of truth; visible per-question labels can vary.
   assert.equal(await page.locator('.focus-question').count(),1)
   const frequencies=await page.evaluate(async ids=>{
-   const index=await fetch('./data/exams/index.json').then(r=>r.json())
+   const index=await fetch('./data/exams/current/index.json').then(r=>r.json())
    const metas=index.exams.filter(e=>e.category==='mercancias'&&e.hasOriginalAnswerSheet)
    const rows=(await Promise.all(metas.map(e=>fetch('./'+e.path).then(r=>r.json())))).flat()
    const byId=new Map(rows.map(q=>['cap:'+q.examId+':'+q.number,q]))
@@ -226,6 +226,27 @@ try{
   checks++
   await ctx.close()
  }
+
+ // November: select the new historical exam, verify rectified slot and PDF.
+ const novContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true})
+ const nov=await openHome(novContext)
+ await nov.locator('.focus-practice-grid button').filter({hasText:'Por convocatoria'}).click()
+ const novOption=nov.locator('#cap-historicos .list button').filter({hasText:/21 nov 2026/})
+ assert.equal(await novOption.count(),1)
+ assert.ok(await novOption.isEnabled())
+ await novOption.click()
+ await nov.locator('.focus-question').waitFor({timeout:30000})
+ const novSession=await readSession(nov)
+ assert.equal(novSession.questionIds.length,100)
+ assert.ok(novSession.questionIds.every(id=>id.startsWith('cap:2026-11-21-mercancias-global:')))
+ const novRows=await nov.evaluate(async()=>{const index=await fetch('./data/exams/current/index.json').then(r=>r.json());return fetch('./'+index.exams.find(e=>e.id==='2026-11-21-mercancias-global').path).then(r=>r.json())})
+ assert.equal(novRows[99].sourceQuestionNumber,102)
+ assert.equal(novRows[99].originalSheetAnswer,'C')
+ assert.equal(novRows[99].number,100)
+ assert.equal(novRows.length,100)
+ await assertPdfDownload(nov,nov.locator('.focus-study-pdf-button'),true)
+ checks++
+ await novContext.close()
 
  // The general question bank must also export a generated exam PDF.
  const generalContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true})
@@ -268,7 +289,7 @@ try{
  assert.equal(await h.locator('#cap-historicos').count(),0,'historical list stays hidden until requested')
  await h.locator('.focus-practice-grid button').filter({hasText:'Por convocatoria'}).click()
  await h.locator('#cap-historicos').waitFor({timeout:10000})
- assert.equal(await h.locator('#cap-historicos .list button').count(),25)
+ assert.equal(await h.locator('#cap-historicos .list button').count(),26)
  const disputed=h.locator('#cap-historicos .list button').filter({hasText:'conflictos sin puntuar'}).first()
  assert.ok(await disputed.count()>0,'at least one historic model has a disputed question')
  await disputed.click()
@@ -318,7 +339,7 @@ try{
  const sourceQuestions=await d.evaluate(async()=>{
   const saved=JSON.parse(localStorage.getItem('cap-test-beta-active-v1'))
   const examId=saved.questionIds[0].split(':')[1]
-  const index=await fetch('./data/exams/index.json').then(r=>r.json())
+  const index=await fetch('./data/exams/current/index.json').then(r=>r.json())
   return fetch('./'+index.exams.find(x=>x.id===examId).path).then(r=>r.json())
  })
  const right=sourceQuestions[0].correctAnswer

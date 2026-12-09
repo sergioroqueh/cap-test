@@ -96,6 +96,10 @@ export function exportExamPdf({ label, questions, withSolutions = false }: ExamP
   doc.setTextColor(81, 98, 108)
   writeLines([questions.length + ' preguntas  |  A4  |  ' + (withSolutions ? 'Hoja de respuestas correctas' : 'Sin respuestas')], 9, 5)
   writeLines(['Generado: ' + new Date().toLocaleDateString('es-ES')], 8, 5)
+  if (questions.some(q => q.examId === '2026-11-21-mercancias-global')) {
+    writeLines(split('Fuente: Junta de Comunidades de Castilla-La Mancha, CAP 21/11/2026, plantilla 23/11/2026. Acuerdo 04/12/2026: pregunta 100 anulada, reserva 102 aplicada. Material de estudio no oficial.', CONTENT_WIDTH, 8), 8, 4)
+    writeLines(split('https://transporte.castillalamancha.es/actuaciones/certificado-de-aptitud-profesional-de-conductores-de-transporte-cap', CONTENT_WIDTH, 8), 8, 4)
+  }
   doc.setTextColor(26, 39, 49)
   y += 6
 

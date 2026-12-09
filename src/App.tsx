@@ -253,7 +253,7 @@ function CapHome({pm}:{pm:Map<string,QuestionProgress>}){
   </section>}
   <details className="focus-editorial"><summary>Auditoría editorial · consulta avanzada</summary><div className="focus-editorial-inner">
   <section className="panel cap-pending-panel">
-   <h2>Auditoría editorial · 26 convocatorias</h2>
+   <h2>Auditoría editorial · {index?.totalExamModels || 27} convocatorias</h2>
    <p>Revisa las 100 preguntas de cada examen con sus marcas: conflicto de respuestas, texto sospechoso, desfase de numeración o falta de cotejo. P0 significa prioridad máxima, no una respuesta declarada errónea. Las letras impresas y el banco original no se alteran.</p>
    <select aria-label="Examen a revisar con plantilla" value={sheetReviewId} onChange={e=>{setSheetReviewId(e.target.value);setSheetReviewShown(false);setSheetReviewRows([])}}>
     <option value="">Seleccionar convocatoria</option>
@@ -311,7 +311,8 @@ function CapHome({pm}:{pm:Map<string,QuestionProgress>}){
   </section>
   </div></details>
   <button className="btn light" onClick={()=>go('general')}>Abrir banco general · 8.655 preguntas</button>
-  <p className="note">Los 24 modelos con plantilla mantienen sus 100 preguntas y las letras originales; las contradicciones documentadas no puntúan. No se duplican ampliaciones en el cómputo de frecuencia. La plantilla B de julio 2025 fue aportada y contrastada; su procedencia oficial no está acreditada.</p>
+  <p className="note">Fuente de la convocatoria del 21/11/2026: Junta de Comunidades de Castilla-La Mancha. <a href="https://transporte.castillalamancha.es/sites/default/files/2026-11/CAP%202026%20-%206%C2%AA%20prueba%20-%20Cuestionarios.pdf" target="_blank" rel="noreferrer">Cuestionario</a> · <a href="https://transporte.castillalamancha.es/sites/default/files/2026-11/CAP%202026%20-%206%C2%AA%20prueba%20-%20Plantillas%20correctoras.pdf" target="_blank" rel="noreferrer">Plantilla (23/11/2026)</a> · <a href="https://transporte.castillalamancha.es/sites/default/files/2026-12/CAP%202026%20-%206%C2%AA%20prueba%20-%20Listado%20provisional%20aptos.pdf#page=1" target="_blank" rel="noreferrer">Acuerdo de 04/12/2026</a>. Material de estudio no oficial; última actualización 09/12/2026. <a href="https://datosabiertos.castillalamancha.es/aviso-legal" target="_blank" rel="noreferrer">Condiciones de reutilización</a>.</p>
+  <p className="note">Los modelos con plantilla conservan las letras originales; las contradicciones documentadas no puntúan. Noviembre 2026 incorpora la reserva 102 en lugar de la pregunta 100 anulada. No se duplican ampliaciones en el cómputo de frecuencia. La plantilla B de julio 2025 fue aportada y contrastada; su procedencia oficial no está acreditada.</p>
  </div>
 }
 
